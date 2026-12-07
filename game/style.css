@@ -1,52 +1,421 @@
 /* ---------- 樣式（負責人：E）
    目前是暫代版本，只保證畫面能正確顯示。字型、配色、版面都等 E 重新設計。 */
 
-* { box-sizing: border-box; }
+/* ---------- 像素字型載入（M1） ---------- */
+@font-face {
+  font-family: 'Cubic 11';
+  src: url('fonts/Cubic11.woff2') format('woff2');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* 延續 config.js 的 colors */
+  --bg: #0b0a12;
+  --wall: #3a3550;
+  --bat: #ece5d3;
+  --moth: #ffc565;
+  --crash: #ff6a4d;
+  --echo-far: #8473ff;
+  --dim: #948da3;
+  --panel-bg: rgba(11, 10, 18, 0.86);
+  --font-pixel: 'Cubic 11', 'Courier New', monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
 
 html, body {
   margin: 0;
   height: 100%;
-  background: #0b0a12;
-  color: #ece5d3;
-  font-family: monospace;
+  background: var(--bg);
+  color: var(--bat);
+  font-family: var(--font-pixel);
   overflow: hidden;
+  user-select: none;
 }
 
-/* 有設定 display 的元素，hidden 屬性會失效，這行讓 hidden 永遠有效 */
-[hidden] { display: none !important; }
+/* 確保 hidden 屬性永遠優先於 display */
+[hidden] {
+  display: none !important;
+}
 
 #app {
   position: relative;
+  width: 100%;
   height: 100%;
   display: grid;
   place-items: center;
 }
 
-/* 畫布本身只有 320×180，這裡把它放大到視窗大小，並保持 16:9 */
+/* 320×180 畫布等比例放大並保持像素銳利 */
 #screen {
   width: min(100vw, 100vh * 16 / 9);
   aspect-ratio: 16 / 9;
-  image-rendering: pixelated;  /* 放大時保持像素銳利，不要模糊 */
+  image-rendering: pixelated;
+  display: block;
 }
 
+/* ---------- 鍵帽樣式 ---------- */
+kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  font-family: var(--font-pixel);
+  font-size: 0.9em;
+  color: var(--bat);
+  background: rgba(58, 53, 80, 0.5);
+  border: 2px solid var(--wall);
+  border-bottom-width: 3px;
+}
+
+/* ---------- 右上角靜音按鈕（M4） ---------- */
+.mute-btn {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  z-index: 20;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: var(--panel-bg);
+  border: 2px solid var(--wall);
+  color: var(--bat);
+  cursor: pointer;
+}
+
+.mute-btn:hover {
+  border-color: var(--bat);
+}
+
+.mute-btn:focus-visible {
+  outline: 2px solid var(--echo-far);
+  outline-offset: 2px;
+}
+
+/* 純 CSS 像素喇叭圖示 */
+.speaker-icon {
+  position: relative;
+  display: block;
+  width: 6px;
+  height: 8px;
+  background: currentColor;
+  transform: translateX(-4px);
+}
+
+.speaker-icon::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: -4px;
+  border-style: solid;
+  border-width: 8px 7px 8px 0;
+  border-color: transparent currentColor transparent transparent;
+}
+
+.speaker-icon::after {
+  content: '';
+  position: absolute;
+  left: 13px;
+  top: -1px;
+  width: 3px;
+  height: 10px;
+  border-right: 2px solid currentColor;
+}
+
+/* 靜音狀態：變暗並顯示紅色斜線 */
+.mute-btn.is-muted {
+  color: var(--dim);
+  border-color: rgba(58, 53, 80, 0.6);
+}
+
+.mute-btn.is-muted .speaker-icon::after {
+  content: '×';
+  border: none;
+  left: 12px;
+  top: -5px;
+  font-size: 14px;
+  line-height: 1;
+  color: var(--crash);
+}
+
+/* ---------- 遊戲中 HUD（M3） ---------- */
 .hud {
   position: absolute;
-  top: 12px;
+  top: 14px;
   left: 16px;
+  right: 64px; /* 避開右上角靜音按鈕 */
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  pointer-events: none;
 }
 
+.hud-left, .hud-right {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.score-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.hud .label {
+  font-size: clamp(12px, 1.5vw, 14px);
+  color: var(--dim);
+}
+
+.value-lg {
+  font-size: clamp(20px, 3vw, 28px);
+  line-height: 1;
+  color: var(--bat);
+}
+
+.mult-badge {
+  padding: 2px 6px;
+  font-size: clamp(12px, 1.5vw, 15px);
+  border: 2px solid var(--wall);
+  color: var(--dim);
+  transition: transform 0.12s ease;
+}
+
+.mult-badge.is-active {
+  background: var(--moth);
+  border-color: var(--moth);
+  color: var(--bg);
+}
+
+/* 倍率上升時的彈跳動畫（加分項） */
+.mult-badge.bump {
+  animation: mult-bump 0.3s steps(3);
+}
+
+@keyframes mult-bump {
+  0% { transform: scale(1.4); }
+  100% { transform: scale(1); }
+}
+
+.sub-row {
+  font-size: clamp(12px, 1.4vw, 14px);
+  color: var(--dim);
+}
+
+.sub-row b {
+  color: var(--bat);
+}
+
+/* 聲能條 */
+.energy-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.energy-bar {
+  width: clamp(90px, 16vw, 160px);
+  height: 12px;
+  padding: 2px;
+  background: rgba(11, 10, 18, 0.8);
+  border: 2px solid var(--bat);
+}
+
+.energy-fill {
+  height: 100%;
+  width: 100%;
+  background: var(--bat);
+  transition: width 0.06s linear, background-color 0.15s;
+}
+
+/* 聲能低於 lowWarning 時變色警告 */
+.energy-bar.is-low {
+  border-color: var(--crash);
+}
+
+.energy-fill.is-low {
+  background: var(--crash);
+}
+
+/* ---------- 覆蓋層（開始 / 結算畫面 M1） ---------- */
 .overlay {
   position: absolute;
   inset: 0;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(11, 10, 18, 0.78);
+}
+
+.panel {
+  width: min(460px, 92vw);
+  padding: clamp(16px, 3vw, 28px);
+  background: var(--panel-bg);
+  border: 2px solid var(--wall);
+  box-shadow: 0 0 0 2px var(--bg), 0 12px 32px rgba(0, 0, 0, 0.65);
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  background: rgba(11, 10, 18, 0.7);
   text-align: center;
+  gap: clamp(10px, 1.8vh, 16px);
 }
 
-.overlay h1,
-.overlay h2,
-.overlay p { margin: 0; }
+.kicker {
+  margin: 0;
+  font-size: clamp(11px, 1.3vw, 13px);
+  letter-spacing: 0.15em;
+  color: var(--echo-far);
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(36px, 7vw, 56px);
+  line-height: 1.1;
+  letter-spacing: 0.12em;
+  color: var(--bat);
+  text-shadow: 3px 3px 0 var(--wall);
+}
+
+.tagline {
+  margin: 0;
+  font-size: clamp(13px, 1.6vw, 16px);
+  line-height: 1.6;
+  color: var(--dim);
+}
+
+.controls {
+  list-style: none;
+  margin: 4px 0;
+  padding: 10px 12px;
+  width: 100%;
+  background: rgba(58, 53, 80, 0.2);
+  border: 1px solid var(--wall);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+  font-size: clamp(12px, 1.4vw, 14px);
+}
+
+.controls .tag {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 1px 5px;
+  background: var(--wall);
+  color: var(--moth);
+}
+
+.best-line {
+  margin: 0;
+  font-size: clamp(14px, 1.6vw, 16px);
+  color: var(--dim);
+}
+
+.best-line b {
+  color: var(--moth);
+}
+
+.blink-prompt {
+  margin: 4px 0 0;
+  font-size: clamp(15px, 1.8vw, 18px);
+  color: var(--bat);
+  animation: blink 1.2s steps(2) infinite;
+}
+
+@keyframes blink {
+  50% { opacity: 0.35; }
+}
+
+/* ---------- 結算畫面專用樣式 ---------- */
+.over-title {
+  margin: 0;
+  font-size: clamp(28px, 5vw, 40px);
+  line-height: 1.1;
+  color: var(--crash);
+}
+
+.flavor {
+  margin: 0;
+  font-size: clamp(12px, 1.5vw, 14px);
+  color: var(--dim);
+}
+
+.final-score-box {
+  width: 100%;
+  padding: 10px;
+  border-top: 2px solid var(--wall);
+  border-bottom: 2px solid var(--wall);
+}
+
+.final-score-box .label {
+  display: block;
+  font-size: 13px;
+  color: var(--dim);
+  margin-bottom: 4px;
+}
+
+.final-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.final-num {
+  font-size: clamp(32px, 6vw, 44px);
+  line-height: 1;
+  color: var(--bat);
+}
+
+.record-badge {
+  padding: 3px 7px;
+  font-size: 12px;
+  background: var(--moth);
+  color: var(--bg);
+}
+
+.stats-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.stat-item {
+  padding: 8px;
+  background: rgba(58, 53, 80, 0.22);
+  border: 1px solid var(--wall);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stat-lbl {
+  font-size: 12px;
+  color: var(--dim);
+}
+
+.stat-val {
+  font-size: clamp(16px, 2.2vw, 20px);
+  color: var(--bat);
+}
+
+/* 視窗高度極小時的緊湊調整 */
+@media (max-height: 460px) {
+  .panel {
+    padding: 12px 16px;
+    gap: 6px;
+  }
+  .controls {
+    padding: 6px 10px;
+    gap: 4px;
+  }
+}
