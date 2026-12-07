@@ -3,32 +3,90 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>盲飛 像素版</title>
+  <title>盲飛 Echo Flight — 像素版</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div id="app">
     <canvas id="screen" aria-label="遊戲畫面"></canvas>
 
-    <!-- 以下介面都是暫代版本，由 E 重新設計 -->
-    <div id="hud" class="hud" hidden>
-      分數 <b id="hud-score">0</b>
-    </div>
+    <!-- 右上角靜音按鈕（M4） -->
+    <button id="btn-mute" class="mute-btn" type="button" aria-label="切換聲音" title="開關聲音 (M)">
+      <span class="speaker-icon" aria-hidden="true"></span>
+    </button>
 
+    <!-- 遊戲中 HUD（M3） -->
+    <header id="hud" class="hud" hidden>
+      <div class="hud-left">
+        <div class="score-row">
+          <span class="label">SCORE</span>
+          <b id="hud-score" class="value-lg">0</b>
+          <span id="hud-mult" class="mult-badge">×1</span>
+        </div>
+        <div class="sub-row">
+          <span>距離 <b id="hud-dist">0</b> m</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="energy-wrap">
+          <span class="label">聲能</span>
+          <div id="hud-energy-bar" class="energy-bar">
+            <div id="hud-energy-fill" class="energy-fill"></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 開始畫面（M1） -->
     <section id="screen-title" class="overlay">
-      <h1>盲飛</h1>
-      <p>↑ ↓ 移動　空白鍵發聲</p>
-      <p>按 Enter 開始</p>
+      <div class="panel">
+        <p class="kicker">ECHO FLIGHT · 洞穴夜航</p>
+        <h1 class="title">盲飛</h1>
+        <p class="tagline">漆黑洞穴裡沒有牆壁，只能靠回聲找出路。</p>
+
+        <ul class="controls">
+          <li><span class="tag">移動</span> <kbd>↑</kbd> <kbd>↓</kbd> 或 <kbd>W</kbd> <kbd>S</kbd></li>
+          <li><span class="tag">發聲</span> <kbd>空白鍵</kbd>（消耗聲能，安靜越久倍率越高）</li>
+          <li><span class="tag">聲音</span> <kbd>M</kbd> 鍵或右上角按鈕</li>
+        </ul>
+
+        <p class="best-line">最佳分數：<b id="title-best">0</b></p>
+        <p class="blink-prompt">按 <kbd>Enter</kbd> 開始飛行</p>
+      </div>
     </section>
 
-    <section id="screen-over" class="overlay" hidden>
-      <h2>墜落</h2>
-      <p>分數 <b id="over-score">0</b></p>
-      <p>按 Enter 再飛一次</p>
+    <!-- 結算畫面（M1 + M3） -->
+    <section id="screen-over" class="overlay" hidden aria-live="polite">
+      <div class="panel over-panel">
+        <p class="kicker">FLIGHT ENDED</p>
+        <h2 class="over-title">墜落洞穴</h2>
+        <p id="over-flavor" class="flavor">試著多相信剛剛聽到的輪廓。</p>
+
+        <div class="final-score-box">
+          <span class="label">本次分數</span>
+          <div class="final-row">
+            <b id="over-score" class="final-num">0</b>
+            <span id="over-record" class="record-badge" hidden>NEW RECORD!</span>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-item">
+            <span class="stat-lbl">飛行距離</span>
+            <b id="over-dist" class="stat-val">0 m</b>
+          </div>
+          <div class="stat-item">
+            <span class="stat-lbl">歷史最佳</span>
+            <b id="over-best" class="stat-val">0</b>
+          </div>
+        </div>
+
+        <p class="blink-prompt">按 <kbd>Enter</kbd> 再飛一次</p>
+      </div>
     </section>
   </div>
 
-  <!-- type="module" 才能用 import / export，所以要用 Live Server 開，不能直接雙擊檔案 -->
   <script type="module" src="src/main.js"></script>
 </body>
 </html>
